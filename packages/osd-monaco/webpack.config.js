@@ -29,10 +29,13 @@
  */
 
 const path = require('path');
+const { REPO_ROOT } = require('@osd/utils');
+
+const OUTPUT_DIR = path.resolve(__dirname, 'target/public');
 
 const commonConfig = {
   mode: 'development',
-  devtool: 'source-map',
+  devtool: 'hidden-source-map', // Generate source maps through entire pipeline
   resolve: {
     extensions: ['.ts', '.tsx', '.js', '.jsx', '.mjs'],
     alias: {
@@ -172,8 +175,16 @@ module.exports = [
     ...commonConfig,
     entry: './src/ppl/worker/ppl.worker.ts',
     output: {
-      path: path.resolve(__dirname, 'target/public'),
+      path: OUTPUT_DIR,
       filename: 'ppl.editor.worker.js',
+      sourceMapFilename: path.join(
+        path.relative(OUTPUT_DIR, REPO_ROOT),
+        'build',
+        'sourcemaps',
+        'osd-monaco',
+        '[file].map'
+      ),
+      devtoolModuleFilenameTemplate: '/osd-monaco/[resource-path][query]',
       globalObject: 'self',
     },
   },
@@ -181,8 +192,16 @@ module.exports = [
     ...commonConfig,
     entry: './src/json/worker/json.worker.ts',
     output: {
-      path: path.resolve(__dirname, 'target/public'),
+      path: OUTPUT_DIR,
       filename: 'json.editor.worker.js',
+      sourceMapFilename: path.join(
+        path.relative(OUTPUT_DIR, REPO_ROOT),
+        'build',
+        'sourcemaps',
+        'osd-monaco',
+        '[file].map'
+      ),
+      devtoolModuleFilenameTemplate: '/osd-monaco/[resource-path][query]',
       globalObject: 'self',
     },
   },
@@ -190,8 +209,16 @@ module.exports = [
     ...commonConfig,
     entry: './src/xjson/worker/xjson.worker.ts',
     output: {
-      path: path.resolve(__dirname, 'target/public'),
+      path: OUTPUT_DIR,
       filename: 'xjson.editor.worker.js',
+      sourceMapFilename: path.join(
+        path.relative(OUTPUT_DIR, REPO_ROOT),
+        'build',
+        'sourcemaps',
+        'osd-monaco',
+        '[file].map'
+      ),
+      devtoolModuleFilenameTemplate: '/osd-monaco/[resource-path][query]',
       globalObject: 'self',
     },
   },

@@ -56,20 +56,26 @@ export function getWebpackConfig(bundle: Bundle, bundleRefs: BundleRefs, worker:
       [bundle.id]: ENTRY_CREATOR,
     },
 
-    devtool: worker.dist ? false : '#cheap-source-map',
+    devtool: 'hidden-source-map', // Generate source maps through entire pipeline including minification
+
     profile: worker.profileWebpack,
 
     output: {
       path: bundle.outputDir,
       filename: `${bundle.id}.${bundle.type}.js`,
       chunkFilename: `${bundle.id}.chunk.[id].js`,
-      devtoolModuleFilenameTemplate: (info) =>
-        `/${bundle.type}:${bundle.id}/${Path.relative(
-          bundle.sourceRoot,
-          info.absoluteResourcePath
-        )}${info.query}`,
+      // Output source maps to build/sourcemaps/ directory
+      sourceMapFilename: Path.join(
+        Path.relative(bundle.outputDir, worker.repoRoot),
+        'build',
+        'sourcemaps',
+        bundle.type,
+        bundle.id,
+        '[file].map'
+      ),
       jsonpFunction: `${bundle.id}_bundle_jsonpfunction`,
       hashFunction: 'Xxh64',
+      devtoolModuleFilenameTemplate: `/${bundle.type}:${bundle.id}/[resource-path][query]`,
     },
 
     optimization: {
@@ -339,7 +345,7 @@ export function getWebpackConfig(bundle: Bundle, bundleRefs: BundleRefs, worker:
       minimizer: [
         new TerserPlugin({
           cache: false,
-          sourceMap: false,
+          sourceMap: true,
           extractComments: false,
           parallel: false,
           terserOptions: {

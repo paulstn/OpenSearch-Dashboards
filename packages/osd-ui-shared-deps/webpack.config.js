@@ -51,13 +51,19 @@ exports.getWebpackConfig = ({ dev = false } = {}) => ({
     'osd-ui-shared-deps.v9.light': ['@elastic/eui/dist/eui_theme_v9_light.css'],
   },
   context: __dirname,
-  devtool: dev ? '#cheap-source-map' : false,
+  devtool: 'hidden-source-map', // Generate source maps through entire pipeline including minification
   output: {
     path: UiSharedDeps.distDir,
     filename: '[name].js',
-    sourceMapFilename: '[file].map',
-    devtoolModuleFilenameTemplate: (info) =>
-      `osd-ui-shared-deps/${Path.relative(REPO_ROOT, info.absoluteResourcePath)}`,
+    // Output source maps to build/sourcemaps/ directory
+    sourceMapFilename: Path.join(
+      Path.relative(UiSharedDeps.distDir, REPO_ROOT),
+      'build',
+      'sourcemaps',
+      'osd-ui-shared-deps',
+      '[file].map'
+    ),
+    devtoolModuleFilenameTemplate: '/osd-ui-shared-deps/[resource-path][query]',
     library: '__osdSharedDeps__',
     hashFunction: 'Xxh64',
   },
